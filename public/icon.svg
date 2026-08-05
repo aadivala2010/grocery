@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Groceries">
+  <rect width="512" height="512" rx="112" fill="#059669"/>
+  <g fill="none" stroke="#ffffff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M124 196h264l-26 148a34 34 0 0 1-33 28H183a34 34 0 0 1-33-28L124 196Z"/>
+    <path d="m204 196 38-72M308 196l-38-72"/>
+    <path d="M216 258v56M296 258v56"/>
+  </g>
+</svg>

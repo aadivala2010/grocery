@@ -2,40 +2,126 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ── Design tokens ───────────────────────────────────────────────
+   Space-separated RGB so Tailwind alpha modifiers work: bg-surface/60
+   Light and dark are authored as separate tonal scales, not inversions. */
 :root {
-  --background: #f2f2f4;
-  --foreground: #0a0a0a;
+  --canvas: 246 247 246;
+  --canvas-tint: 5 150 105; /* radial wash on the canvas */
+  --surface: 255 255 255;
+  --surface-2: 240 243 241;
+  --border: 224 229 226;
+  --border-strong: 203 213 208;
+
+  --fg: 15 23 42;
+  --fg-muted: 90 104 122;   /* 5.3:1 on surface */
+  --fg-subtle: 139 152 166; /* decorative / large only */
+
+  --primary: 5 150 105;
+  --primary-text: 4 120 87; /* 4.9:1 on surface */
+  --primary-fg: 255 255 255;
+  --accent: 217 119 6;
+  --danger: 220 38 38;
+
+  --cat-pantry: 180 83 9;
+  --cat-freezer: 3 105 161;
+  --cat-fridge: 4 120 87;
+  --cat-shopping_list: 109 40 217;
+
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.05), 0 1px 1px rgb(15 23 42 / 0.03);
+  --shadow-md: 0 2px 4px rgb(15 23 42 / 0.05), 0 8px 20px -6px rgb(15 23 42 / 0.1);
+  --shadow-lg: 0 4px 8px rgb(15 23 42 / 0.06), 0 18px 40px -10px rgb(15 23 42 / 0.22);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #000000;
-    --foreground: #f5f5f5;
+    --canvas: 9 12 12;
+    --canvas-tint: 52 211 153;
+    --surface: 23 28 28;
+    --surface-2: 33 39 39;
+    --border: 45 53 52;
+    --border-strong: 63 73 71;
+
+    --fg: 240 244 243;
+    --fg-muted: 156 168 168; /* 7.6:1 on surface */
+    --fg-subtle: 111 123 123;
+
+    --primary: 52 211 153;
+    --primary-text: 52 211 153;
+    --primary-fg: 6 32 24;
+    --accent: 251 191 36;
+    --danger: 248 113 113;
+
+    --cat-pantry: 251 191 36;
+    --cat-freezer: 125 211 252;
+    --cat-fridge: 110 231 183;
+    --cat-shopping_list: 196 181 253;
+
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-md: 0 2px 4px rgb(0 0 0 / 0.3), 0 8px 20px -6px rgb(0 0 0 / 0.55);
+    --shadow-lg: 0 4px 8px rgb(0 0 0 / 0.35), 0 18px 40px -10px rgb(0 0 0 / 0.7);
   }
+}
+
+html {
+  /* iOS: keep the rubber-band overscroll colour matching the canvas */
+  background: rgb(var(--canvas));
 }
 
 body {
-  color: var(--foreground);
-  background: radial-gradient(circle at 50% 0%, rgba(0, 0, 0, 0.04), transparent 60%), var(--background);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: rgb(var(--fg));
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgb(var(--canvas-tint) / 0.14), transparent 65%),
+    rgb(var(--canvas));
+  background-attachment: fixed;
   min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
 }
 
-@media (prefers-color-scheme: dark) {
-  body {
-    background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.06), transparent 60%), var(--background);
-  }
+/* Inputs inherit the type system instead of the UA default */
+input,
+button,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* One focus treatment for the whole app — visible in both themes */
+:where(a, button, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid rgb(var(--primary));
+  outline-offset: 2px;
+  border-radius: 8px;
 }
 
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+  /* Prices, counts and quantities never jitter as digits change */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+  .pt-safe {
+    padding-top: max(1rem, env(safe-area-inset-top));
+  }
+  .pb-safe {
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
