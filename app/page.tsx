@@ -51,21 +51,48 @@ export default function Home() {
   const activeIndex = CATEGORIES.findIndex((c) => c.key === active);
 
   const addItem = async (fields: { name: string; quantity: string | null; notes: string | null; icon: string | null }) => {
-    await supabase.from("grocery_items").insert({ ...fields, category: active });
+    const { data, error } = await supabase
+      .from("grocery_items")
+      .insert({ ...fields, category: active })
+      .select()
+      .single();
+    if (error) {
+      console.error("addItem failed:", error);
+      return;
+    }
+    const row = data as GroceryItem;
+    setItems((prev) => (prev.some((i) => i.id === row.id) ? prev : [...prev, row]));
   };
 
   const toggleItem = async (id: string) => {
     const item = items.find((i) => i.id === id);
     if (!item) return;
-    await supabase.from("grocery_items").update({ checked: !item.checked }).eq("id", id);
+    setItems((prev) => prev.map((i) => (i.id === id ? { ...i, checked: !item.checked } : i)));
+    const { error } = await supabase.from("grocery_items").update({ checked: !item.checked }).eq("id", id);
+    if (error) {
+      console.error("toggleItem failed:", error);
+      setItems((prev) => prev.map((i) => (i.id === id ? item : i)));
+    }
   };
 
   const deleteItem = async (id: string) => {
-    await supabase.from("grocery_items").delete().eq("id", id);
+    const removed = items.find((i) => i.id === id);
+    setItems((prev) => prev.filter((i) => i.id !== id));
+    const { error } = await supabase.from("grocery_items").delete().eq("id", id);
+    if (error && removed) {
+      console.error("deleteItem failed:", error);
+      setItems((prev) => (prev.some((i) => i.id === id) ? prev : [...prev, removed]));
+    }
   };
 
   const updateItem = async (id: string, fields: Partial<Pick<GroceryItem, "name" | "quantity" | "notes">>) => {
-    await supabase.from("grocery_items").update(fields).eq("id", id);
+    const prevItem = items.find((i) => i.id === id);
+    setItems((prev) => prev.map((i) => (i.id === id ? { ...i, ...fields } : i)));
+    const { error } = await supabase.from("grocery_items").update(fields).eq("id", id);
+    if (error && prevItem) {
+      console.error("updateItem failed:", error);
+      setItems((prev) => prev.map((i) => (i.id === id ? prevItem : i)));
+    }
   };
 
   return (
